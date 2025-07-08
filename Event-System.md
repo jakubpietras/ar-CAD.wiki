@@ -1,0 +1,1 @@
+_ar-CAD_ has a simple, **blocking** event system. Its implementation is heavily based on the [Hazel engine](https://github.com/TheCherno/Hazel) events. 
