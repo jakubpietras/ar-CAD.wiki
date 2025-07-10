@@ -29,3 +29,24 @@ Note the `BIND_EVENT_FN` macro, which is a shorthand for `std::bind`. If the fun
 #define BIND_EVENT_FN(fn) std::bind(&ClassName::fn, this, std::placeholders::_1)
 ```
 
+# Integration with layers
+The event system in _ar-CAD_ is tightly integrated with the layer architecture. When an event occurs, it is propagated through all layers in reverse order (from the topmost to the bottom). The propagation process works as follows:
+1. **Event dispatching**. The event is first dispatched to the application itself, which allows for application-level handling.
+2. **Layer propagation**. The event is passed through the **layer stack**, from topmost to the bottommost layer.
+3. **Event consumption**. Each layer can handle the event via its `OnEvent()` method. If the event is handled (consumed), the event's `m_Handled` flag is set to `true`, which causes the propagation to stop immediately.
+
+Here is a code example:
+```cpp
+void Application::OnEvent(Event& e)
+{
+    EventDispatcher dispatcher(e);
+    dispatcher.Dispatch<WindowCloseEvent>(BIND_EVENT_FN(OnWindowClose));
+	
+    for (auto it = m_LayerStack.end(); it != m_LayerStack.begin(); )
+    {
+        (*--it)->OnEvent(e);
+	if (e.Handled())
+	    break;
+    }
+}
+```
